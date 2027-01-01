@@ -3,25 +3,25 @@
 [data-style="classic"][data-mode="light"]{
  --bg:#edf0f9;--surface:#fff;--surface-2:#f3f5fb;--surface-3:#e7eaf5;--line:#dfe3ef;
  --text:#19223b;--muted:#58647c;--accent:#6247c5;--accent-soft:#ece8ff;--accent-text:#fff;
- --mine-bg:#6247c5;--mine-text:#fff;--theirs-bg:#fff;--theirs-text:#19223b;--chat-bg:#edf1fa;
+ --mine-bg:var(--accent);--mine-text:var(--accent-text);--theirs-bg:#fff;--theirs-text:#19223b;--chat-bg:#edf1fa;
  --radius:14px;--radius-lg:22px;--bubble-radius:19px;--shadow:0 2px 6px rgba(32,42,90,.06),0 10px 30px rgba(32,42,90,.05)
 }
 [data-style="classic"][data-mode="dark"]{
  --bg:#0d1020;--surface:#161b2e;--surface-2:#20263c;--surface-3:#2c3450;--line:#303951;
  --text:#edf0ff;--muted:#a5b0ca;--accent:#b0a1ff;--accent-text:#1c1740;--accent-soft:#302950;
- --mine-bg:#b0a1ff;--mine-text:#1c1740;--theirs-bg:#222940;--theirs-text:#edf0ff;--chat-bg:#111627;
+ --mine-bg:var(--accent);--mine-text:var(--accent-text);--theirs-bg:#222940;--theirs-text:#edf0ff;--chat-bg:#111627;
  --radius:14px;--radius-lg:22px;--bubble-radius:19px;--shadow:0 8px 26px rgba(0,0,0,.2)
 }
 [data-style="winter"]{
  --bg:#e6edf9;--surface:#f9fbff;--surface-2:#eaf0fb;--surface-3:#dbe5f6;--line:#d4dfef;
  --text:#182b49;--muted:#52647e;--accent:#4058b5;--accent-text:#fff;--accent-soft:#dce5ff;
- --mine-bg:#4058b5;--mine-text:#fff;--theirs-bg:#fff;--theirs-text:#182b49;--chat-bg:#e5edf9;
+ --mine-bg:var(--accent);--mine-text:var(--accent-text);--theirs-bg:#fff;--theirs-text:#182b49;--chat-bg:#e5edf9;
  --pattern:none;--radius:15px;--radius-lg:23px;--bubble-radius:19px;--shadow:0 8px 30px rgba(36,55,100,.10)
 }
 [data-style="winter"][data-mode="dark"]{
  --bg:#080f20;--surface:#121e33;--surface-2:#1b2b45;--surface-3:#273b57;--line:#304563;
  --text:#eff6ff;--muted:#a8bed7;--accent:#b1ccff;--accent-text:#102447;--accent-soft:#263b61;
- --mine-bg:#b1ccff;--mine-text:#102447;--theirs-bg:#20314c;--theirs-text:#eff6ff;--chat-bg:#0d172b;
+ --mine-bg:var(--accent);--mine-text:var(--accent-text);--theirs-bg:#20314c;--theirs-text:#eff6ff;--chat-bg:#0d172b;
  --shadow:0 8px 30px rgba(0,0,0,.23)
 }
 [data-style="winter"] body{background:var(--bg)}
