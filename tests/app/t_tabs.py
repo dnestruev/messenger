@@ -18,8 +18,10 @@ with sync_playwright() as pw:
     check('на Фортуне счётчик бесплатных круток', m.page.inner_text('.tab[data-tab=fortune] .tab-count') == '3')
     p = m.page
     p.click('.tab[data-tab=themes]'); p.wait_for_selector('.theme-card')
-    check('Темы: 7 карточек с превью, страница вместо окна', p.locator('.theme-card').count() == 7 and p.locator('.overlay').count() == 0 and p.locator('#pageView .page-title').inner_text() == 'Темы')
+    check('Темы: 8 карточек с превью, страница вместо окна', p.locator('.theme-card').count() == 8 and p.locator('.overlay').count() == 0 and p.locator('#pageView .page-title').inner_text() == 'Темы')
     check('вкладки видны на странице (телефон)', p.locator('#tabbar').is_visible())
+    p.locator('.theme-card', has_text='Полярная ночь').click(); time.sleep(0.5)
+    check('зимняя тема включается', p.evaluate("document.documentElement.dataset.style") == 'winter')
     p.locator('.theme-card', has_text='Dot').click(); time.sleep(0.5)
     check('выбор темы Dot применился', p.evaluate("document.documentElement.dataset.style") == 'dot')
     p.locator('.theme-card', has_text='Бумага').click(); time.sleep(0.5)

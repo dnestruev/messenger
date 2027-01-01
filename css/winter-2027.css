@@ -1,0 +1,118 @@
+/* DeLtA Messenger — Winter 2027. Visual layer; existing layout and event handlers remain intact. */
+:root{--delta-art:url("../img/winter-2027.webp")}
+[data-style="classic"][data-mode="light"]{
+ --bg:#edf0f9;--surface:#fff;--surface-2:#f3f5fb;--surface-3:#e7eaf5;--line:#dfe3ef;
+ --text:#19223b;--muted:#58647c;--accent:#6247c5;--accent-soft:#ece8ff;--accent-text:#fff;
+ --mine-bg:var(--accent);--mine-text:var(--accent-text);--theirs-bg:#fff;--theirs-text:#19223b;--chat-bg:#edf1fa;
+ --radius:14px;--radius-lg:22px;--bubble-radius:19px;--shadow:0 2px 6px rgba(32,42,90,.06),0 10px 30px rgba(32,42,90,.05)
+}
+[data-style="classic"][data-mode="dark"]{
+ --bg:#0d1020;--surface:#161b2e;--surface-2:#20263c;--surface-3:#2c3450;--line:#303951;
+ --text:#edf0ff;--muted:#a5b0ca;--accent:#b0a1ff;--accent-text:#1c1740;--accent-soft:#302950;
+ --mine-bg:var(--accent);--mine-text:var(--accent-text);--theirs-bg:#222940;--theirs-text:#edf0ff;--chat-bg:#111627;
+ --radius:14px;--radius-lg:22px;--bubble-radius:19px;--shadow:0 8px 26px rgba(0,0,0,.2)
+}
+[data-style="winter"]{
+ --bg:#e6edf9;--surface:#f9fbff;--surface-2:#eaf0fb;--surface-3:#dbe5f6;--line:#d4dfef;
+ --text:#182b49;--muted:#52647e;--accent:#4058b5;--accent-text:#fff;--accent-soft:#dce5ff;
+ --mine-bg:var(--accent);--mine-text:var(--accent-text);--theirs-bg:#fff;--theirs-text:#182b49;--chat-bg:#e5edf9;
+ --pattern:none;--radius:15px;--radius-lg:23px;--bubble-radius:19px;--shadow:0 8px 30px rgba(36,55,100,.10)
+}
+[data-style="winter"][data-mode="dark"]{
+ --bg:#080f20;--surface:#121e33;--surface-2:#1b2b45;--surface-3:#273b57;--line:#304563;
+ --text:#eff6ff;--muted:#a8bed7;--accent:#b1ccff;--accent-text:#102447;--accent-soft:#263b61;
+ --mine-bg:var(--accent);--mine-text:var(--accent-text);--theirs-bg:#20314c;--theirs-text:#eff6ff;--chat-bg:#0d172b;
+ --shadow:0 8px 30px rgba(0,0,0,.23)
+}
+[data-style="winter"] body{background:var(--bg)}
+[data-style="winter"] .messages{background-image:radial-gradient(ellipse at 85% 0%,rgba(112,151,241,.13),transparent 58%),radial-gradient(ellipse at 10% 100%,rgba(79,192,185,.09),transparent 60%);background-size:auto}
+[data-style="winter"].theme-preview{background-image:linear-gradient(120deg,rgba(8,18,40,.15),rgba(8,18,40,.35)),var(--delta-art);background-size:cover;background-position:center}
+[data-style="winter"] .tab-glider,[data-style="winter"] .chat-item.active{background:var(--accent-soft)}
+[data-style="classic"] .messages{background-image:radial-gradient(var(--line) .65px,transparent .8px);background-size:20px 20px}
+@media(min-width:721px){
+ .app{gap:14px;padding:14px}
+ .sidebar,.chat,body.page-on .page{border:1px solid var(--line)}
+ .sidebar{width:clamp(300px,27vw,365px)}
+ .chat-top,.page-head{padding-left:20px;padding-right:20px}
+ .messages{padding-left:clamp(18px,3vw,48px);padding-right:clamp(18px,3vw,48px)}
+}
+.side-top{border-bottom:1px solid var(--line);padding-bottom:12px}
+.side-tools{padding-top:12px}
+.search input{border-radius:14px}
+.chat-item{border-radius:15px}
+.chat-item.active{box-shadow:inset 3px 0 0 var(--accent),inset 0 0 0 1px var(--line)}
+.chat-item-name,.me-name,.chat-title{letter-spacing:-.015em}
+.list-label,.section-title{font-weight:700;letter-spacing:.045em}
+.chat-top,.page-head{background:var(--surface)}
+.composer{border-top:1px solid var(--line)}
+.composer textarea{border:1px solid var(--line);border-radius:16px}
+.send{border-radius:15px}
+.btn{min-height:40px}
+.btn-primary{box-shadow:0 3px 10px var(--accent-soft)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tabbar{border:1px solid var(--line)}
+.tab.on{font-weight:700}
+.tab-label{overflow:hidden;text-overflow:ellipsis}
+.section,.news-post,.hub-item,.order-card,.theme-card{border:1px solid var(--line)}
+.modal,.menu{border:1px solid var(--line)}
+.page-title{letter-spacing:-.035em}
+.brand-edition{font-size:.72em;font-weight:500;color:var(--muted)}
+.auth{position:relative;isolation:isolate;background:#0d1429}
+.auth::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,rgba(7,12,29,.28),rgba(7,12,29,.7)),var(--delta-art) center/cover no-repeat}
+.auth-card{position:relative;border:1px solid var(--line);box-shadow:0 18px 70px rgba(0,0,0,.28)}
+@media(min-width:900px){.auth{justify-items:end;padding-right:clamp(50px,9vw,180px)}.auth-card{max-width:420px;padding:32px}}
+.placeholder{background:linear-gradient(120deg,rgba(8,15,34,.86),rgba(14,24,53,.55)),var(--delta-art) center/cover no-repeat;color:#e0e9ff;gap:9px}
+.placeholder h2,[data-style="aurora"] .placeholder h2,[data-style="dot"] .placeholder h2{color:#fff;background:none;font-size:clamp(22px,3vw,34px);font-weight:700;letter-spacing:-.035em;text-transform:none}
+.placeholder p{color:#e0e9ff;max-width:34ch}
+.placeholder-mark{width:76px;height:76px;background:rgba(222,234,255,.15);color:#eaf3ff;border:1px solid rgba(220,230,255,.35)}
+.winter-kicker{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#d5dfff}
+.placeholder .winter-kicker{margin-top:6px}
+/* Catalog presentation. No payment, stock or permission changes. */
+.shop-card,.order-card{background:var(--surface);border:1px solid var(--line);padding:14px;gap:10px;border-radius:17px}
+.shop-card[data-kind] .shop-badge{display:flex;align-items:center;justify-content:center;min-height:70px;border-radius:12px;background:var(--surface-2)}
+.shop-card[data-kind] .shop-badge .role{font-size:14px;padding:7px 11px;max-width:100%}
+.shop-card[data-kind] .shop-badge .role .i{width:19px;height:19px;flex-shrink:0}
+.shop-card[data-kind] .shop-badge .role>span{white-space:normal}
+.shop-card[data-kind] .shop-line b{font-size:19px;font-variant-numeric:tabular-nums}
+.shop-card.winter-card .shop-badge{background:linear-gradient(135deg,rgba(13,25,55,.88),rgba(37,49,92,.42)),var(--delta-art) center/cover no-repeat}
+.winter-hero{min-height:158px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:22px;border-radius:18px;color:#fff;overflow:hidden;background:linear-gradient(90deg,rgba(7,15,36,.94),rgba(13,26,58,.28)),var(--delta-art) center/cover no-repeat}
+.winter-hero h2{font-size:clamp(24px,3vw,36px);letter-spacing:-.045em;line-height:1.15;margin:9px 0 5px}
+.winter-hero p,.modal .winter-hero p{color:#e3ebff;margin:0;max-width:30ch;font-size:14px}
+.role.winter-ltd{color:#fff;text-shadow:0 1px 3px #08152c;box-shadow:inset 0 0 0 1px rgba(255,255,255,.32)}
+.role.winter-ltd::after{animation:none}
+.role.l-frost{--l-bg:linear-gradient(135deg,#28608b,#28608b 65%,#93e4ff 160%)}
+.role.l-blizzard{--l-bg:linear-gradient(135deg,#3857a0,#3857a0 65%,#b5ccff 160%)}
+.role.l-polar{--l-bg:linear-gradient(135deg,#214c78,#214c78 65%,#80e3dd 160%)}
+.role.l-aurora{--l-bg:linear-gradient(135deg,#256f70,#256f70 65%,#c2a4ff 160%)}
+.role.l-crystal{--l-bg:linear-gradient(135deg,#5140a4,#5140a4 65%,#b5e7ff 160%)}
+.role.l-solstice{--l-bg:linear-gradient(135deg,#232b63,#232b63 65%,#d7baff 160%)}
+@media(min-width:1100px){
+ .page .shop[data-view="shop"]{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+ .page .shop[data-view="shop"]>:not(.shop-card[data-kind]){grid-column:1/-1}
+ .page .shop[data-view="shop"] .shop-card[data-kind]{grid-template-rows:auto 1fr auto auto}
+}
+@media(max-width:720px){
+ .tabbar{border:0;border-top:1px solid var(--line)}
+ .side-top{padding-bottom:9px}.side-tools{padding-top:8px}
+ .auth-card{padding:24px}.modal{border:0;border-top:1px solid var(--line)}
+ .winter-hero{padding:18px;min-height:136px}
+}
+@media(max-width:360px){.auth-card{padding:18px}.shop-card,.order-card{padding:11px}.winter-hero{padding:15px}}
+@media(prefers-reduced-motion:reduce){.winter-hero,.role.winter-ltd,.role.winter-ltd::after{animation:none!important;transition:none!important}}
+
+/* Winter collection gets its own shelf; the illustration is kept crisp rather than stretched. */
+.winter-hero{background-color:#0b152d;background-image:linear-gradient(90deg,#0b152d 0%,rgba(11,21,45,.88) 45%,rgba(11,21,45,.12) 100%),var(--delta-art);background-position:center,right center;background-size:100% 100%,auto 100%;background-repeat:no-repeat}
+.winter-card[data-kind]{--winter-card-tone:#2c4c78}
+.winter-card[data-kind="l_frost"]{--winter-card-tone:#2a678b}
+.winter-card[data-kind="l_blizzard"]{--winter-card-tone:#4057a2}
+.winter-card[data-kind="l_polar"]{--winter-card-tone:#235f77}
+.winter-card[data-kind="l_aurora"]{--winter-card-tone:#28776f}
+.winter-card[data-kind="l_crystal"]{--winter-card-tone:#5841a4}
+.winter-card[data-kind="l_solstice"]{--winter-card-tone:#292e6c}
+.shop-card.winter-card .shop-badge{min-height:92px;background-color:var(--winter-card-tone);background-image:radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.16),transparent 65%),linear-gradient(90deg,var(--winter-card-tone) 10%,rgba(8,15,34,.45)),var(--delta-art);background-position:center,center,right center;background-size:100% 100%,100% 100%,auto 100%;background-repeat:no-repeat}
+.shop-card.winter-card .shop-badge .role{display:flex;flex-direction:column;align-items:center;gap:6px;background:transparent;box-shadow:none;font-size:15px;text-align:center;padding:8px 10px}
+.shop-card.winter-card .shop-badge .role .i{width:32px;height:32px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.4))}
+[data-style="winter"][data-mode="dark"] .messages{background-image:linear-gradient(120deg,rgba(8,15,32,.91),rgba(8,15,32,.79)),var(--delta-art);background-size:cover;background-position:center;background-repeat:no-repeat}
+[data-style="winter"][data-mode="light"] .messages{background-image:linear-gradient(120deg,rgba(229,237,249,.95),rgba(229,237,249,.88)),var(--delta-art);background-size:cover;background-position:center;background-repeat:no-repeat}
+.delta-brand{display:none}
+@media(min-width:721px){.delta-brand{display:flex;align-items:center;gap:9px;padding:12px 16px 3px;color:var(--text);font-weight:700;letter-spacing:-.02em}.delta-brand img{width:27px;height:27px;border-radius:8px}.delta-brand small{margin-left:auto;color:var(--muted);font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}}
