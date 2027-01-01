@@ -245,3 +245,55 @@ body[data-tab="admin"] #pageView .segmented button.on{background:var(--accent);c
 @media(max-width:1000px){.control-charts{grid-template-columns:1fr}.control-charts:not(.compact)>.control-chart:last-child{grid-column:auto}}
 @media(max-width:480px){.control-chart{padding:13px;gap:12px}.control-metric{min-height:112px}.control-subhero{padding:14px;gap:9px}.control-subhero>.i{width:26px;height:26px}.control-subhero>div{min-width:120px}.control-ring>b{font-size:16px}.control-hub .hub-ico{width:40px;height:40px}}
 @media(prefers-reduced-motion:reduce){.control-track>span{transition:none}}
+
+/* DeLtA Motion — finite, CSS-only motion; no timers, DOM observers or network work. */
+@property --delta-ring-fill {
+ syntax:"<percentage>";
+ inherits:false;
+ initial-value:0%;
+}
+@keyframes delta-reveal{from{opacity:0;transform:translateY(9px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes delta-grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes delta-ring{from{--delta-ring-fill:0%}to{--delta-ring-fill:var(--fill)}}
+@keyframes delta-sheen{from{transform:translateX(-150%) skewX(-18deg)}to{transform:translateX(350%) skewX(-18deg)}}
+@keyframes delta-icon{0%{scale:.86}65%{scale:1.12}100%{scale:1}}
+@keyframes delta-message{from{opacity:0;transform:translateY(8px) scale(.95)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:no-preference){
+ .auth-card,.placeholder>*,.page-head .page-title{animation:delta-reveal .38s cubic-bezier(.2,.8,.2,1) both}
+ .placeholder>p{animation-delay:65ms}
+ .control-hero,.control-subhero,.control-user-hero{animation:delta-reveal .38s cubic-bezier(.2,.8,.2,1) both}
+ .control-metric,.control-stat-grid .stat-tile,.control-hub .hub-item,.control-chart,.winter-hero,.winter-card{
+  animation:delta-reveal .36s cubic-bezier(.2,.8,.2,1) both;
+ }
+ :is(.control-metric,.control-stat-grid .stat-tile,.control-hub .hub-item,.control-chart,.winter-card):nth-child(2){animation-delay:35ms}
+ :is(.control-metric,.control-stat-grid .stat-tile,.control-hub .hub-item,.control-chart,.winter-card):nth-child(3){animation-delay:70ms}
+ :is(.control-metric,.control-stat-grid .stat-tile,.control-hub .hub-item,.winter-card):nth-child(4){animation-delay:105ms}
+ :is(.control-metric,.control-stat-grid .stat-tile,.control-hub .hub-item,.winter-card):nth-child(5){animation-delay:140ms}
+ :is(.control-metric,.control-stat-grid .stat-tile,.control-hub .hub-item,.winter-card):nth-child(6){animation-delay:175ms}
+ .control-track>span{transform-origin:left center;animation:delta-grow .7s cubic-bezier(.18,.8,.25,1) both}
+ .control-ring{--delta-ring-fill:var(--fill);background:conic-gradient(var(--tone) var(--delta-ring-fill),var(--surface-3) 0);animation:delta-ring .85s cubic-bezier(.18,.8,.25,1) both}
+ .control-hero,.winter-hero,.winter-card .shop-badge{position:relative;overflow:hidden;isolation:isolate}
+ .control-hero::after,.winter-hero::after,.winter-card .shop-badge::after{
+  content:"";position:absolute;inset:0 auto 0 0;width:38%;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(210,230,255,.13),transparent);
+  transform:translateX(-150%) skewX(-18deg);animation:delta-sheen 1.15s .2s ease-out both;
+ }
+ .tab.on .i{animation:delta-icon .3s ease-out}
+ .msg.msg-in:not(.flash){animation:delta-message .28s cubic-bezier(.2,.85,.25,1) both}
+ .control-refresh .i,.control-hub .hub-ico,.winter-card .shop-badge .i,.icon-btn .i{
+  transition:transform .22s cubic-bezier(.2,.8,.2,1),scale .22s ease;
+ }
+ .btn,.icon-btn,.chat-item,.control-hub .hub-item,.winter-card,.control-metric{
+  transition:background-color .18s ease,border-color .18s ease,box-shadow .22s ease,scale .16s ease;
+ }
+ .btn:active:not(:disabled),.icon-btn:active:not(:disabled),.control-hub .hub-item:active{scale:.97}
+ @media(hover:hover) and (pointer:fine){
+  .control-hub .hub-item:hover,.winter-card:hover,.control-metric:hover{box-shadow:0 9px 24px color-mix(in srgb,var(--tone,var(--accent)) 19%,transparent)}
+  .control-hub .hub-item:hover .hub-ico,.winter-card:hover .shop-badge .i{scale:1.09}
+  .control-refresh:hover .i{transform:rotate(25deg)}
+  .winter-card:hover .shop-badge::after{animation:delta-sheen 1s ease-out both}
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ .control-ring{background:conic-gradient(var(--tone) var(--fill),var(--surface-3) 0)}
+}
