@@ -1,0 +1,44 @@
+name: Admin UI regression
+on:
+  push:
+    branches: [admin-control-center-2027]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  winter:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Static winter and ICE tests
+        run: |
+          for f in js/*.js; do cp "$f" /tmp/check.mjs; node --check /tmp/check.mjs || exit 1; done
+          node --test tests/unit/winter-design.mjs tests/calls-ice.test.mjs
+      - name: Browser tests on mock server
+        run: |
+          python -m pip install playwright==1.51.0
+          sudo mkdir -p /home/claude/test/shots
+          sudo chown -R "$(id -u):$(id -g)" /home/claude/test
+          sh tests/app/build.sh
+          node tests/app/server.mjs /home/claude/test/site 8765 > /tmp/mock.log 2>&1 &
+          trap 'kill $! || true' EXIT
+          for i in $(seq 1 20); do curl -fsS http://localhost:8765/ >/dev/null && break; sleep 1; done
+          python tests/app/t_control.py
+          python tests/app/t_winter.py
+          for t in t_tabs t_shop t_premium t_admin t_mods t_events t_exam; do
+            python "tests/app/$t.py" | tee "/tmp/$t.log"
+            if grep -q '^FAIL' "/tmp/$t.log"; then exit 1; fi
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: admin-ui-screenshots
+          path: /home/claude/test/shots/
+          if-no-files-found: ignore
