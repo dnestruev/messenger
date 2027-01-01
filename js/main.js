@@ -1,15 +1,15 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-import { SUPABASE_URL, SUPABASE_KEY, VAPID_PUBLIC_KEY } from '../config.js?v=20261126234520';
-import * as CONFIG from '../config.js?v=20261126234520';
-import * as E2E from './crypto.js?v=20261126234520';
-import { createNet } from './net.js?v=20261126234520';
-import { qrSvg } from './qr.js?v=20261126234520';
-import { findEmbed } from './embeds.js?v=20261126234520';
-import { STICKERS, stickerSvg, stickerLabel } from './stickers.js?v=20261126234520';
-import { renderMarkdown, stripMarkdown } from './md.js?v=20261126234520';
-import { fileText } from './filetext.js?v=20261126234520';
-import { GIFT_INFO, giftUrl } from './gifts.js?v=20261126234520';
-import { DEFAULT_ICE_SERVERS, loadIceConfiguration, describeCandidates, selectedRoute } from './calls.js?v=20261126234520';
+import { SUPABASE_URL, SUPABASE_KEY, VAPID_PUBLIC_KEY } from '../config.js?v=20270101183000';
+import * as CONFIG from '../config.js?v=20270101183000';
+import * as E2E from './crypto.js?v=20270101183000';
+import { createNet } from './net.js?v=20270101183000';
+import { qrSvg } from './qr.js?v=20270101183000';
+import { findEmbed } from './embeds.js?v=20270101183000';
+import { STICKERS, stickerSvg, stickerLabel } from './stickers.js?v=20270101183000';
+import { renderMarkdown, stripMarkdown } from './md.js?v=20270101183000';
+import { fileText } from './filetext.js?v=20270101183000';
+import { GIFT_INFO, giftUrl } from './gifts.js?v=20270101183000';
+import { DEFAULT_ICE_SERVERS, loadIceConfiguration, describeCandidates, selectedRoute } from './calls.js?v=20270101183000';
 
 /* =====================================================================
    Утилиты
@@ -522,6 +522,12 @@ const LIMITED = [
   ['l_hole', 'Чёрная дыра', 'spiral', 'Притягивает всё внимание.'],
   ['l_absolute', 'Абсолют', 'infinity', 'Самый редкий статус мессенджера. Выше некуда.'],
   ['l_cinema', 'Абсолют синема', 'clapper', 'Когда всё настолько хорошо, что остаётся только встать и поднять руки. Нажми на значок.'],
+  ["l_frost","Иней","frost","Узор первого мороза на стекле."],
+  ["l_blizzard","Метель","blizzard","Вихрь снежных искр в ночном небе."],
+  ["l_polar","Полярная звезда","polar","Свет, который помогает найти дорогу."],
+  ["l_aurora","Северное сияние","aurora","Ленты света над снегом."],
+  ["l_crystal","Ледяной кристалл","crystal","Грани прозрачного льда с фиолетовым свечением."],
+  ["l_solstice","Полярная ночь","solstice","Тихая зимняя ночь, звёзды и лунный свет."],
   ['l_clover', 'Клевер', 'clover', 'Четыре листа удачи. Выпал в «Фортуне».', true],
   ['l_horseshoe', 'Подкова', 'horseshoe', 'Висит над дверью и тянет удачу. Из «Фортуны».', true],
   ['l_dice', 'Кости', 'dice', 'Бросил — и выпало как надо. Из «Фортуны».', true],
@@ -529,8 +535,9 @@ const LIMITED = [
   ['l_jackpot', 'Джекпот', 'coins', 'Сорвал банк. Редкий приз «Фортуны».', true],
   ['l_luck', 'Удача', 'sparkle', 'Сверхредкий статус «Фортуны»: всего 3 на весь мессенджер, шанс 0,1%. Купить нельзя — только выбить.', true],
 ].map(([kind, name, ic, text, fortune]) => ({ kind, name, icon: ic, text, fortune: !!fortune }));
+const WINTER_KINDS = new Set(["l_frost","l_blizzard","l_polar","l_aurora","l_crystal","l_solstice"]);
 const LIMITED_BY = new Map(LIMITED.map((l) => [l.kind, l]));
-for (const l of LIMITED) BADGE[l.kind] = { icon: l.icon, label: l.name, cls: 'ltd ' + l.kind.replace('_', '-') };
+for (const l of LIMITED) BADGE[l.kind] = { icon: l.icon, label: l.name, cls: 'ltd ' + l.kind.replace('_', '-') + (WINTER_KINDS.has(l.kind) ? ' winter-ltd' : '') };
 const rub = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₽';
 /** Информация о подтверждённых статусах пользователя. Права определяет база, не значок. */
 const STATUS_INFO = {
@@ -5890,9 +5897,10 @@ function openShop(tab = 'shop') {
   const body = h('div', { class: 'shop' });
   const tabsList = [['shop', 'Витрина'], ['market', 'С рук'], ['mine', 'Мои'], creator ? ['orders', 'Заявки'] : null].filter(Boolean);
   const fail = (error) => body.replaceChildren(h('p', { class: 'muted', text: shopOld(error) ? 'Магазин заработает после обновления сервера (update-19)' : humanError(error) }));
-  const card = (kind, ...rest) => h('div', { class: 'shop-card' }, h('div', { class: 'shop-badge' }, kind === 'l_cinema' ? (preloadCinema(), badgeEl(kind, false, { role: 'button', onclick: (e) => cinemaBurst(e.currentTarget) })) : badgeEl(kind)), ...rest.filter(Boolean));
+  const card = (kind, ...rest) => h('div', { class: 'shop-card' + (WINTER_KINDS.has(kind) ? ' winter-card' : ''), dataset: { kind } }, h('div', { class: 'shop-badge' }, kind === 'l_cinema' ? (preloadCinema(), badgeEl(kind, false, { role: 'button', onclick: (e) => cinemaBurst(e.currentTarget) })) : badgeEl(kind)), ...rest.filter(Boolean));
   const draw = async (v) => {
     tab = v;
+    body.dataset.view = v;
     body.replaceChildren(h('p', { class: 'muted', text: 'Загружаю…' }));
     if (v === 'shop') {
       const [{ data, error }, pm] = await Promise.all([sb.rpc('limited_catalog'), sb.rpc('premium_me')]);
@@ -5916,9 +5924,14 @@ function openShop(tab = 'shop') {
             h('button', { class: 'btn', type: 'button', text: '+365 дней', onclick: () => give(365) }),
             h('button', { class: 'btn', type: 'button', text: 'Снять', onclick: () => give(0) })));
         })() : null);
-      body.replaceChildren(...[premCard].filter(Boolean), h('p', { class: 'muted shop-hint', text: 'Статус — это украшение к нику, прав он не даёт. Оплата — донатом, выдаёт создатель после проверки. Возврата нет.' + (prem ? ' Ваша скидка Премиума 10% уже учтена.' : '') }),
+      const winterRows = (data || []).filter((r) => WINTER_KINDS.has(r.kind));
+      const winterHero = winterRows.length ? h('section', { class: 'winter-hero' },
+        h('span', { class: 'winter-kicker', text: 'DeLtA / Сезон 01' }),
+        h('h2', { text: 'Полярная ночь' }),
+        h('p', { text: 'Зимняя коллекция 2027 · шесть новых статусов' })) : null;
+      body.replaceChildren(...[winterHero, premCard].filter(Boolean), h('p', { class: 'muted shop-hint', text: 'Статус — это украшение к нику, прав он не даёт. Оплата — донатом, выдаёт создатель после проверки. Возврата нет.' + (prem ? ' Ваша скидка Премиума 10% уже учтена.' : '') }),
         fortuneCard(), giftsShopCard(),
-        ...(data || []).filter((r) => LIMITED_BY.has(r.kind) && !LIMITED_BY.get(r.kind).fortune).sort((x, y) => y.price - x.price).map((r) => {
+        ...(data || []).filter((r) => LIMITED_BY.has(r.kind) && !LIMITED_BY.get(r.kind).fortune).sort((x, y) => Number(WINTER_KINDS.has(y.kind)) - Number(WINTER_KINDS.has(x.kind)) || y.price - x.price).map((r) => {
           const l = LIMITED_BY.get(r.kind), left = Math.max(0, r.total - r.sold - r.pending);
           return card(r.kind,
             h('small', { text: l.text }),
@@ -6446,7 +6459,7 @@ function partnerDialog() {
 /* =====================================================================
    Вкладки и страницы
    ===================================================================== */
-const THEMES = [['classic', 'Обычная', null], ['dot', 'Dot', null], ['aurora', 'Аврора', null], ['paper', 'Бумага', 'plus'], ['neon', 'Неон', 'plus'], ['sunset', 'Закат', 'premium'], ['abyss', 'Бездна', 'premium']];
+const THEMES = [['classic', 'Обычная', null], ['dot', 'Dot', null], ['aurora', 'Аврора', null], ['winter', 'Полярная ночь', null], ['paper', 'Бумага', 'plus'], ['neon', 'Неон', 'plus'], ['sunset', 'Закат', 'premium'], ['abyss', 'Бездна', 'premium']];
 function tabsList() {
   if (!state.me) return [];
   const lvl = modLevel();
