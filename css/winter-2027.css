@@ -116,3 +116,55 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{
 [data-style="winter"][data-mode="light"] .messages{background-image:linear-gradient(120deg,rgba(229,237,249,.95),rgba(229,237,249,.88)),var(--delta-art);background-size:cover;background-position:center;background-repeat:no-repeat}
 .delta-brand{display:none}
 @media(min-width:721px){.delta-brand{display:flex;align-items:center;gap:9px;padding:12px 16px 3px;color:var(--text);font-weight:700;letter-spacing:-.02em}.delta-brand img{width:27px;height:27px;border-radius:8px}.delta-brand small{margin-left:auto;color:var(--muted);font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}}
+
+/* DeLtA Control Center — admin-only */
+.page .page-body:has(.control-center),.page .page-body:has(.control-detail){max-width:1180px}
+.control-center{display:grid;gap:20px;min-width:0}
+.control-hero{overflow:hidden;display:grid;gap:18px;padding:clamp(18px,3vw,32px);border:1px solid #625a9c;border-radius:24px;color:#f5f2ff;background:linear-gradient(110deg,#16142f 5%,rgba(28,24,63,.95) 50%,rgba(23,30,61,.64)),var(--delta-art) right center/cover no-repeat;box-shadow:0 12px 30px rgba(20,15,54,.18)}
+.control-hero-top,.control-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.control-eyebrow,.control-heading>small{font-size:10px;font-weight:750;letter-spacing:.13em}
+.control-eyebrow{color:#c3b9fa}
+.control-access{display:flex;align-items:center;gap:6px;border:1px solid #8e80c6;border-radius:999px;padding:6px 10px;color:#f4efff;background:#30274f;font-size:12px;font-weight:650}
+.control-access .i{width:14px;height:14px}
+.control-identity{display:flex;align-items:center;gap:16px;min-width:0}
+.control-identity>div:last-child{min-width:0}
+.control-identity .avatar{border:2px solid #b9a9ff;box-shadow:0 0 0 5px rgba(185,169,255,.13);flex-shrink:0}
+.control-identity h2{font-size:clamp(24px,3.8vw,40px);line-height:1.08;letter-spacing:-.045em;margin:0 0 6px;overflow-wrap:anywhere;color:#fff}
+.control-identity p,.control-intro{margin:0;color:#d9d4f4;overflow-wrap:anywhere;font-size:13px}
+.control-inbox{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.control-inbox button{display:flex;align-items:center;gap:8px;min-width:0;padding:12px;border:1px solid #645c90;border-radius:14px;background:#282445;color:#f5f1ff;text-align:left}
+.control-inbox button span{flex:1;overflow-wrap:anywhere;font-size:13px}
+.control-inbox button b{font-size:20px;font-variant-numeric:tabular-nums}
+.control-inbox button .i{flex-shrink:0;width:18px;height:18px;color:#c5b7ff}
+.control-heading{display:grid;gap:4px;min-width:0}
+.control-heading>small{color:var(--accent)}
+.control-heading h3{margin:0;font-size:clamp(19px,2.4vw,25px);letter-spacing:-.03em;color:var(--text)}
+.control-overview{display:grid;gap:12px}
+.control-refresh{display:flex;align-items:center;gap:7px;min-height:38px}
+.control-refresh .i{width:16px;height:16px}
+.control-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.control-metric{display:grid;align-content:start;gap:9px;padding:15px;min-width:0;border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:var(--shadow)}
+.control-metric-label{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+.control-metric-label .i{width:17px;height:17px;flex-shrink:0;color:var(--accent)}
+.control-metric>b{font-size:clamp(23px,3vw,32px);line-height:1.05;letter-spacing:-.04em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.control-metric>small,.control-status{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.control-hub{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.control-hub .hub-item{min-width:0;min-height:100px;padding:14px;background:var(--surface);border:1px solid var(--line);border-radius:17px;align-items:center;box-shadow:var(--shadow)}
+.control-hub .row-text{min-width:0}.control-hub .row-text b{font-size:15px}.control-hub .row-text small{white-space:normal;overflow-wrap:anywhere;line-height:1.4}
+.control-hub .hub-arrow,.control-hub .hub-count{flex-shrink:0}
+.control-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+.control-tools>.section{min-width:0;background:var(--surface)}
+.control-detail{gap:14px}.control-detail .stat-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.control-detail .stat-tile{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;gap:6px}
+.control-detail .stat-tile b{font-size:26px;font-variant-numeric:tabular-nums}
+.control-search{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:14px;padding:0 12px;background:var(--surface)}
+.control-search>.i{width:19px;height:19px;color:var(--accent);flex-shrink:0}
+.control-search input{flex:1;min-width:0;background:transparent;border:0}
+.control-detail .admin-list{gap:8px}
+.control-detail .admin-user,.control-detail .log-row{padding:13px;border:1px solid var(--line);background:var(--surface);border-radius:14px}
+.control-detail .admin-user.banned{opacity:1;border-color:#a34e65}
+.control-user-hero{padding:22px;border-radius:20px;background:var(--surface-2);border:1px solid var(--line)}
+@media(hover:hover){.control-hub .hub-item:hover,.control-detail .admin-user:hover{background:var(--surface-2);border-color:var(--accent)}.control-inbox button:hover{background:#3a3262}}
+@media(max-width:1000px){.control-metrics,.control-detail .stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.control-tools{grid-template-columns:1fr}}
+@media(max-width:720px){.control-center{gap:16px}.control-hub{grid-template-columns:1fr}.control-hub .hub-item{min-height:76px}.control-hero{gap:14px;border-radius:19px}.control-identity{gap:12px}.control-identity h2{font-size:25px}.control-metric{padding:12px;gap:7px}.control-detail .stat-tile{padding:12px}.control-inbox button{padding:9px;gap:6px}}
+@media(max-width:360px){.control-inbox{grid-template-columns:1fr}.control-hero{padding:15px}.control-metric-label{align-items:flex-start}.control-metric-label .i{width:15px;height:15px}}

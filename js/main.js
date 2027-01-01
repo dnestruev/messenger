@@ -1,15 +1,15 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-import { SUPABASE_URL, SUPABASE_KEY, VAPID_PUBLIC_KEY } from '../config.js?v=20270101184200';
-import * as CONFIG from '../config.js?v=20270101184200';
-import * as E2E from './crypto.js?v=20270101184200';
-import { createNet } from './net.js?v=20270101184200';
-import { qrSvg } from './qr.js?v=20270101184200';
-import { findEmbed } from './embeds.js?v=20270101184200';
-import { STICKERS, stickerSvg, stickerLabel } from './stickers.js?v=20270101184200';
-import { renderMarkdown, stripMarkdown } from './md.js?v=20270101184200';
-import { fileText } from './filetext.js?v=20270101184200';
-import { GIFT_INFO, giftUrl } from './gifts.js?v=20270101184200';
-import { DEFAULT_ICE_SERVERS, loadIceConfiguration, describeCandidates, selectedRoute } from './calls.js?v=20270101184200';
+import { SUPABASE_URL, SUPABASE_KEY, VAPID_PUBLIC_KEY } from '../config.js?v=20270101210000';
+import * as CONFIG from '../config.js?v=20270101210000';
+import * as E2E from './crypto.js?v=20270101210000';
+import { createNet } from './net.js?v=20270101210000';
+import { qrSvg } from './qr.js?v=20270101210000';
+import { findEmbed } from './embeds.js?v=20270101210000';
+import { STICKERS, stickerSvg, stickerLabel } from './stickers.js?v=20270101210000';
+import { renderMarkdown, stripMarkdown } from './md.js?v=20270101210000';
+import { fileText } from './filetext.js?v=20270101210000';
+import { GIFT_INFO, giftUrl } from './gifts.js?v=20270101210000';
+import { DEFAULT_ICE_SERVERS, loadIceConfiguration, describeCandidates, selectedRoute } from './calls.js?v=20270101210000';
 
 /* =====================================================================
    Утилиты
@@ -6165,7 +6165,7 @@ function openAdmin(tab, preset = '') {
   if (!lvl) return openSettings();
   const allTabs = [lvl >= 2 ? ['stats', 'Статистика'] : null, ['users', 'Люди'], lvl === 3 ? ['log', 'Журнал'] : null].filter(Boolean);
   if (!allTabs.some(([v]) => v === tab)) tab = allTabs[0][0];
-  const body = h('div', { class: 'admin' });
+  const body = h('div', { class: 'admin control-detail' });
   const tabs = allTabs.length > 1 ? segmented(allTabs, tab, (v) => draw(v)) : null;
   const mine = h('p', { class: 'muted mod-mine' });
   if (lvl < 3) {
@@ -6218,7 +6218,7 @@ function openAdmin(tab, preset = '') {
           .concat(data?.length ? [] : [h('p', { class: 'muted', text: 'Никого не нашли' })]));
       };
       q.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(load, 250); });
-      body.replaceChildren(q, list);
+      body.replaceChildren(h('div', { class: 'control-search' }, icon('search'), q), list);
       load();
     }
   };
@@ -6287,7 +6287,7 @@ function openAdminUser(u) {
           lvl >= 2 ? h('button', { class: 'btn', type: 'button', text: '30 дней', onclick: () => ban(30) }) : null,
           lvl >= 2 ? h('button', { class: 'btn btn-danger', type: 'button', text: 'Навсегда', onclick: () => ban(0) }) : null));
   openModal({ title: '@' + u.username },
-    h('div', { class: 'profile-head' }, userAvatar(u.id, 'lg'),
+    h('div', { class: 'profile-head control-user-hero' }, userAvatar(u.id, 'lg'),
       h('div', { class: 'name-line' }, roleBadge(u.id)),
       h('div', { class: 'profile-name', text: u.display_name || u.username })),
     h('div', { class: 'stat-grid small' },
@@ -6613,27 +6613,67 @@ function openThemes() {
 }
 function openAdminHub() {
   const lvl = modLevel(), creator = lvl === 3, msg = note();
+  if (!lvl) return openSettings();
   const item = (ico, title, sub, fn, count) => h('button', { class: 'hub-item', type: 'button', onclick: fn },
     h('span', { class: 'hub-ico' }, icon(ico)),
     h('span', { class: 'row-text' }, h('b', { text: title }), h('small', { text: sub })),
     count || null, h('span', { class: 'hub-arrow' }, icon('back')));
   const orders = h('span', { class: 'hub-count', hidden: true });
   const evCount = unseenEvents();
+  const pending = h('b', { text: '—' });
+  const stats = h('div', { class: 'control-metrics', 'aria-live': 'polite' });
+  const status = h('small', { class: 'control-status', text: 'Ожидание данных' });
+  const refresh = h('button', { class: 'btn control-refresh', type: 'button', onclick: () => loadOverview() }, icon('clock'), 'Обновить');
+  const metric = (ico, label, value, sub) => h('div', { class: 'control-metric' },
+    h('div', { class: 'control-metric-label' }, icon(ico), h('span', { text: label })),
+    h('b', { text: value == null ? '—' : String(value) }), h('small', { text: sub }));
+  const loadOverview = async () => {
+    refresh.disabled = true; status.textContent = 'Загрузка…';
+    try {
+      const { data: st, error } = await sb.rpc('admin_stats');
+      if (error || !st) { status.textContent = error ? humanError(error) : 'Нет данных'; return; }
+      stats.replaceChildren(
+        metric('users', 'Пользователи', st.users, '+' + st.new_week + ' за неделю'),
+        metric('bolt', 'Активны за сутки', st.active_day, 'За неделю: ' + st.active_week),
+        metric('chat', 'Сообщения', st.messages, 'За сутки: ' + st.messages_day),
+        metric('relay', 'Узлы', st.nodes_active + ' / ' + st.nodes_total, 'Активны / всего'),
+        metric('phone', 'Звонки за сутки', st.calls_day, 'Соединились: ' + st.calls_ok_day),
+        metric('shield', 'Заблокированы', st.banned, 'Пользователи'));
+      status.textContent = 'Обновлено в ' + new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+    } catch { status.textContent = 'Не удалось загрузить статистику'; }
+    finally { refresh.disabled = false; }
+  };
+  const heading = (kicker, title) => h('div', { class: 'control-heading' }, h('small', { text: kicker }), h('h3', { text: title }));
+  const hero = h('div', { class: 'control-hero' },
+    h('div', { class: 'control-hero-top' }, h('span', { class: 'control-eyebrow', text: 'DELTA / CONTROL CENTER' }),
+      h('span', { class: 'control-access' }, icon('lock'), creator ? 'Создатель' : lvl === 2 ? 'Старший модератор' : 'Модератор')),
+    h('div', { class: 'control-identity' }, userAvatar(state.me.id, 'lg'),
+      h('div', {}, h('h2', { text: 'Центр управления' }), h('p', { text: nameOf(state.me.id) + ' · ' + nickOf(state.me.id) }))),
+    h('p', { class: 'control-intro', text: creator ? 'Управление платформой, командой и инфраструктурой.' : 'Рабочее пространство команды модерации.' }),
+    creator ? h('div', { class: 'control-inbox' },
+      h('button', { type: 'button', onclick: () => openShop('orders') }, icon('archive'), h('span', { text: 'Заявки' }), pending),
+      !events.off ? h('button', { type: 'button', onclick: () => openEvents() }, icon('bell'), h('span', { text: 'Новые события' }), h('b', { text: String(evCount) })) : null) : null);
   if (creator) Promise.all([sb.rpc('limited_orders_admin', { p_all: false }), sb.rpc('premium_orders_admin'), sb.rpc('fortune_orders_admin', { p_all: false }), sb.rpc('gifts_orders_admin')]).then((rs) => {
+    if (rs.some(r => r.error)) return;
     const n = rs.reduce((a, r) => a + (r.data || []).filter((o) => !o.status || o.status === 'pending').length, 0);
+    pending.textContent = String(n);
     if (n) { orders.textContent = String(n); orders.hidden = false; }
   }).catch(() => {});
   openModal({ title: creator ? 'Админка' : 'Модерация' },
-    h('div', { class: 'hub' },
+    h('div', { class: 'control-center' }, hero,
+    lvl >= 2 ? h('div', { class: 'control-overview' }, h('div', { class: 'control-toolbar' }, heading('01 / ОБЗОР', 'Состояние платформы'), refresh), stats, status) : null,
+    heading('02 / УПРАВЛЕНИЕ', 'Рабочие разделы'),
+    h('div', { class: 'hub control-hub' },
       creator && !events.off ? item('bell', 'События', 'Заявки, узлы, TURN, новые люди, баны', () => openEvents(), evCount ? h('span', { class: 'hub-count', text: String(evCount) }) : null) : null,
       creator ? item('gem', 'Заявки', 'Лимитки, Премиум, крутки и подарки — выдать после доната', () => openShop('orders'), orders) : null,
       item('users', 'Люди', creator ? 'Поиск, роли, модераторы, значки, баны' : lvl === 2 ? 'Поиск и баны на любой срок' : 'Поиск и баны на 1–7 дней', () => openAdmin('users')),
       creator ? item('flask', 'Тесты для команды', 'Запустить тест старшим модераторам и тестерам, проверить ответы', () => openExamsAdmin()) : null,
       lvl >= 2 ? item('chart', 'Статистика', 'Люди, сообщения, место, узлы, звонки', () => openAdmin('stats')) : null,
       creator ? item('archive', 'Журнал модераторов', 'Кто кого банил и когда', () => openAdmin('log')) : null),
-    creator ? donateAdmin(msg) : null,
-    creator ? ownBadgesAdmin(msg) : null,
-    msg);
+    creator ? heading('03 / НАСТРОЙКИ', 'Инструменты создателя') : null,
+    creator ? h('div', { class: 'control-tools' }, donateAdmin(msg), ownBadgesAdmin(msg)) : null,
+    msg));
+  if (lvl >= 2) loadOverview();
 }
 
 /* =====================================================================
