@@ -23,6 +23,13 @@ with sync_playwright() as pw:
         assert p.evaluate('document.documentElement.scrollWidth <= innerWidth+1')
         boss.shot('control_center_'+str(w))
     expect(p.locator('.control-chart')).to_have_count(2)
+    assert p.locator('.control-metric').first.evaluate("(e) => getComputedStyle(e).animationName") == 'delta-reveal'
+    assert p.locator('.control-ring').first.evaluate("(e) => getComputedStyle(e).animationName") == 'delta-ring'
+    assert p.locator('.control-track > span').first.evaluate("(e) => getComputedStyle(e).animationName") == 'delta-grow'
+    p.emulate_media(reduced_motion='reduce')
+    assert p.locator('.control-metric').first.evaluate("(e) => getComputedStyle(e).animationName") == 'none'
+    assert p.locator('.control-ring').first.evaluate("(e) => getComputedStyle(e).animationName") == 'none'
+    p.emulate_media(reduced_motion='no-preference')
     p.locator('.hub-item b',has_text='Статистика').click()
     expect(p.locator('.control-stat-grid .stat-tile')).to_have_count(10)
     expect(p.locator('.control-chart')).to_have_count(3)

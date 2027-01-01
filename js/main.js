@@ -1,15 +1,15 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-import { SUPABASE_URL, SUPABASE_KEY, VAPID_PUBLIC_KEY } from '../config.js?v=20270101212000';
-import * as CONFIG from '../config.js?v=20270101212000';
-import * as E2E from './crypto.js?v=20270101212000';
-import { createNet } from './net.js?v=20270101212000';
-import { qrSvg } from './qr.js?v=20270101212000';
-import { findEmbed } from './embeds.js?v=20270101212000';
-import { STICKERS, stickerSvg, stickerLabel } from './stickers.js?v=20270101212000';
-import { renderMarkdown, stripMarkdown } from './md.js?v=20270101212000';
-import { fileText } from './filetext.js?v=20270101212000';
-import { GIFT_INFO, giftUrl } from './gifts.js?v=20270101212000';
-import { DEFAULT_ICE_SERVERS, loadIceConfiguration, describeCandidates, selectedRoute } from './calls.js?v=20270101212000';
+import { SUPABASE_URL, SUPABASE_KEY, VAPID_PUBLIC_KEY } from '../config.js?v=20270102000800';
+import * as CONFIG from '../config.js?v=20270102000800';
+import * as E2E from './crypto.js?v=20270102000800';
+import { createNet } from './net.js?v=20270102000800';
+import { qrSvg } from './qr.js?v=20270102000800';
+import { findEmbed } from './embeds.js?v=20270102000800';
+import { STICKERS, stickerSvg, stickerLabel } from './stickers.js?v=20270102000800';
+import { renderMarkdown, stripMarkdown } from './md.js?v=20270102000800';
+import { fileText } from './filetext.js?v=20270102000800';
+import { GIFT_INFO, giftUrl } from './gifts.js?v=20270102000800';
+import { DEFAULT_ICE_SERVERS, loadIceConfiguration, describeCandidates, selectedRoute } from './calls.js?v=20270102000800';
 
 /* =====================================================================
    Утилиты

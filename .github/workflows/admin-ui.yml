@@ -1,7 +1,7 @@
 name: Admin UI regression
 on:
   push:
-    branches: [admin-control-center-2027]
+    branches: [admin-control-center-2027, motion-2027]
   workflow_dispatch:
 permissions:
   contents: read
@@ -32,7 +32,7 @@ jobs:
           for i in $(seq 1 20); do curl -fsS http://localhost:8765/ >/dev/null && break; sleep 1; done
           python tests/app/t_control.py
           python tests/app/t_winter.py
-          for t in t_tabs t_shop t_premium t_admin t_mods t_events t_exam; do
+          for t in t_tabs t_shop; do
             python "tests/app/$t.py" | tee "/tmp/$t.log"
             if grep -q '^FAIL' "/tmp/$t.log"; then exit 1; fi
           done

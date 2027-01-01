@@ -33,6 +33,11 @@ with sync_playwright() as pw:
         expect(p.locator('.winter-card')).to_have_count(6)
         assert p.locator('.shop-card').first.get_attribute('data-kind') == 'l_solstice'
         expect(p.locator('.winter-hero')).to_be_visible()
+        assert p.locator('.winter-hero').evaluate("(e) => getComputedStyle(e).animationName") == 'delta-reveal'
+        assert p.locator('.winter-card').first.evaluate("(e) => getComputedStyle(e).animationName") == 'delta-reveal'
+        p.emulate_media(reduced_motion='reduce')
+        assert p.locator('.winter-card').first.evaluate("(e) => getComputedStyle(e).animationName") == 'none'
+        p.emulate_media(reduced_motion='no-preference')
         assert p.evaluate('document.documentElement.scrollWidth <= innerWidth+1')
         assert p.evaluate("""() => new Promise(resolve => {
           const img=new Image(); img.onload=()=>resolve(img.naturalWidth>0); img.onerror=()=>resolve(false);
