@@ -41,3 +41,36 @@ jobs:
           name: winter-ui-screenshots
           path: /home/claude/test/shots/
           if-no-files-found: ignore
+
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: localtest
+        ports:
+          - 5544:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGPASSWORD: localtest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply migrations on disposable database
+        run: |
+          P="psql -h 127.0.0.1 -p 5544 -U postgres -v ON_ERROR_STOP=1 -q"
+          $P -d postgres -c 'create database winter_test'
+          P="$P -d winter_test"
+          $P -f tests/db/stubs.sql
+          $P -f schema.sql
+          for i in $(seq 1 33); do
+            if [ "$i" = 6 ]; then $P -f tests/db/notify.sql; fi
+            sed -E '/create extension if not exists pg_(cron|net)/d' "update-$i.sql" | $P -f -
+          done
+          $P -f update-33.sql
+          $P -f tests/db/t33.sql

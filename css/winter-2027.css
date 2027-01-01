@@ -99,3 +99,20 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{
 }
 @media(max-width:360px){.auth-card{padding:18px}.shop-card,.order-card{padding:11px}.winter-hero{padding:15px}}
 @media(prefers-reduced-motion:reduce){.winter-hero,.role.winter-ltd,.role.winter-ltd::after{animation:none!important;transition:none!important}}
+
+/* Winter collection gets its own shelf; the illustration is kept crisp rather than stretched. */
+.winter-hero{background-color:#0b152d;background-image:linear-gradient(90deg,#0b152d 0%,rgba(11,21,45,.88) 45%,rgba(11,21,45,.12) 100%),var(--delta-art);background-position:center,right center;background-size:100% 100%,auto 100%;background-repeat:no-repeat}
+.winter-card[data-kind]{--winter-card-tone:#2c4c78}
+.winter-card[data-kind="l_frost"]{--winter-card-tone:#2a678b}
+.winter-card[data-kind="l_blizzard"]{--winter-card-tone:#4057a2}
+.winter-card[data-kind="l_polar"]{--winter-card-tone:#235f77}
+.winter-card[data-kind="l_aurora"]{--winter-card-tone:#28776f}
+.winter-card[data-kind="l_crystal"]{--winter-card-tone:#5841a4}
+.winter-card[data-kind="l_solstice"]{--winter-card-tone:#292e6c}
+.shop-card.winter-card .shop-badge{min-height:92px;background-color:var(--winter-card-tone);background-image:radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.16),transparent 65%),linear-gradient(90deg,var(--winter-card-tone) 10%,rgba(8,15,34,.45)),var(--delta-art);background-position:center,center,right center;background-size:100% 100%,100% 100%,auto 100%;background-repeat:no-repeat}
+.shop-card.winter-card .shop-badge .role{display:flex;flex-direction:column;align-items:center;gap:6px;background:transparent;box-shadow:none;font-size:15px;text-align:center;padding:8px 10px}
+.shop-card.winter-card .shop-badge .role .i{width:32px;height:32px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.4))}
+[data-style="winter"][data-mode="dark"] .messages{background-image:linear-gradient(120deg,rgba(8,15,32,.91),rgba(8,15,32,.79)),var(--delta-art);background-size:cover;background-position:center;background-repeat:no-repeat}
+[data-style="winter"][data-mode="light"] .messages{background-image:linear-gradient(120deg,rgba(229,237,249,.95),rgba(229,237,249,.88)),var(--delta-art);background-size:cover;background-position:center;background-repeat:no-repeat}
+.delta-brand{display:none}
+@media(min-width:721px){.delta-brand{display:flex;align-items:center;gap:9px;padding:12px 16px 3px;color:var(--text);font-weight:700;letter-spacing:-.02em}.delta-brand img{width:27px;height:27px;border-radius:8px}.delta-brand small{margin-left:auto;color:var(--muted);font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}}

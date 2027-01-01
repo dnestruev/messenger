@@ -25,8 +25,13 @@ with sync_playwright() as pw:
         p.reload()
         p.wait_for_selector('#app')
         expect(p.locator('html')).to_have_attribute('data-style','winter')
+        tab(p,'chats')
+        u.open_chat('winterbobby' if u is a else 'winteralice')
+        u.wait_text('winter smoke')
+        u.shot('winter_chat_'+str(p.viewport_size['width']))
         tab(p,'shop')
         expect(p.locator('.winter-card')).to_have_count(6)
+        assert p.locator('.shop-card').first.get_attribute('data-kind') == 'l_solstice'
         expect(p.locator('.winter-hero')).to_be_visible()
         assert p.evaluate('document.documentElement.scrollWidth <= innerWidth+1')
         assert p.evaluate("""() => new Promise(resolve => {

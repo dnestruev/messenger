@@ -1,15 +1,15 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-import { SUPABASE_URL, SUPABASE_KEY, VAPID_PUBLIC_KEY } from '../config.js?v=20270101183000';
-import * as CONFIG from '../config.js?v=20270101183000';
-import * as E2E from './crypto.js?v=20270101183000';
-import { createNet } from './net.js?v=20270101183000';
-import { qrSvg } from './qr.js?v=20270101183000';
-import { findEmbed } from './embeds.js?v=20270101183000';
-import { STICKERS, stickerSvg, stickerLabel } from './stickers.js?v=20270101183000';
-import { renderMarkdown, stripMarkdown } from './md.js?v=20270101183000';
-import { fileText } from './filetext.js?v=20270101183000';
-import { GIFT_INFO, giftUrl } from './gifts.js?v=20270101183000';
-import { DEFAULT_ICE_SERVERS, loadIceConfiguration, describeCandidates, selectedRoute } from './calls.js?v=20270101183000';
+import { SUPABASE_URL, SUPABASE_KEY, VAPID_PUBLIC_KEY } from '../config.js?v=20270101184200';
+import * as CONFIG from '../config.js?v=20270101184200';
+import * as E2E from './crypto.js?v=20270101184200';
+import { createNet } from './net.js?v=20270101184200';
+import { qrSvg } from './qr.js?v=20270101184200';
+import { findEmbed } from './embeds.js?v=20270101184200';
+import { STICKERS, stickerSvg, stickerLabel } from './stickers.js?v=20270101184200';
+import { renderMarkdown, stripMarkdown } from './md.js?v=20270101184200';
+import { fileText } from './filetext.js?v=20270101184200';
+import { GIFT_INFO, giftUrl } from './gifts.js?v=20270101184200';
+import { DEFAULT_ICE_SERVERS, loadIceConfiguration, describeCandidates, selectedRoute } from './calls.js?v=20270101184200';
 
 /* =====================================================================
    Утилиты
@@ -5929,9 +5929,7 @@ function openShop(tab = 'shop') {
         h('span', { class: 'winter-kicker', text: 'DeLtA / Сезон 01' }),
         h('h2', { text: 'Полярная ночь' }),
         h('p', { text: 'Зимняя коллекция 2027 · шесть новых статусов' })) : null;
-      body.replaceChildren(...[winterHero, premCard].filter(Boolean), h('p', { class: 'muted shop-hint', text: 'Статус — это украшение к нику, прав он не даёт. Оплата — донатом, выдаёт создатель после проверки. Возврата нет.' + (prem ? ' Ваша скидка Премиума 10% уже учтена.' : '') }),
-        fortuneCard(), giftsShopCard(),
-        ...(data || []).filter((r) => LIMITED_BY.has(r.kind) && !LIMITED_BY.get(r.kind).fortune).sort((x, y) => Number(WINTER_KINDS.has(y.kind)) - Number(WINTER_KINDS.has(x.kind)) || y.price - x.price).map((r) => {
+      const catalogCards = (data || []).filter((r) => LIMITED_BY.has(r.kind) && !LIMITED_BY.get(r.kind).fortune).sort((x, y) => Number(WINTER_KINDS.has(y.kind)) - Number(WINTER_KINDS.has(x.kind)) || y.price - x.price).map((r) => {
           const l = LIMITED_BY.get(r.kind), left = Math.max(0, r.total - r.sold - r.pending);
           return card(r.kind,
             h('small', { text: l.text }),
@@ -5941,7 +5939,11 @@ function openShop(tab = 'shop') {
               left ? h('button', { class: 'btn btn-primary', type: 'button', text: 'Купить', onclick: () => buyDialog({ kind: r.kind, price: off(r.price) }, () => openShop('mine')) })
                 : h('button', { class: 'btn', type: 'button', text: 'Искать с рук', onclick: () => draw('market') }),
               creator ? h('button', { class: 'btn', type: 'button', text: 'Изменить', onclick: () => editLimited(r, () => openShop('shop')) }) : null));
-        }));
+        });
+      body.replaceChildren(...[winterHero].filter(Boolean), h('p', { class: 'muted shop-hint', text: 'Статус — это украшение к нику, прав он не даёт. Оплата — донатом, выдаёт создатель после проверки. Возврата нет.' + (prem ? ' Ваша скидка Премиума 10% уже учтена.' : '') }),
+        ...catalogCards.filter((el) => WINTER_KINDS.has(el.dataset.kind)),
+        ...[premCard, fortuneCard(), giftsShopCard()].filter(Boolean),
+        ...catalogCards.filter((el) => !WINTER_KINDS.has(el.dataset.kind)));
     } else if (v === 'market') {
       const { data, error } = await sb.rpc('limited_market');
       if (error) return fail(error);
