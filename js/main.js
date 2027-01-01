@@ -1,15 +1,15 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-import { SUPABASE_URL, SUPABASE_KEY, VAPID_PUBLIC_KEY } from '../config.js?v=20270101210000';
-import * as CONFIG from '../config.js?v=20270101210000';
-import * as E2E from './crypto.js?v=20270101210000';
-import { createNet } from './net.js?v=20270101210000';
-import { qrSvg } from './qr.js?v=20270101210000';
-import { findEmbed } from './embeds.js?v=20270101210000';
-import { STICKERS, stickerSvg, stickerLabel } from './stickers.js?v=20270101210000';
-import { renderMarkdown, stripMarkdown } from './md.js?v=20270101210000';
-import { fileText } from './filetext.js?v=20270101210000';
-import { GIFT_INFO, giftUrl } from './gifts.js?v=20270101210000';
-import { DEFAULT_ICE_SERVERS, loadIceConfiguration, describeCandidates, selectedRoute } from './calls.js?v=20270101210000';
+import { SUPABASE_URL, SUPABASE_KEY, VAPID_PUBLIC_KEY } from '../config.js?v=20270101212000';
+import * as CONFIG from '../config.js?v=20270101212000';
+import * as E2E from './crypto.js?v=20270101212000';
+import { createNet } from './net.js?v=20270101212000';
+import { qrSvg } from './qr.js?v=20270101212000';
+import { findEmbed } from './embeds.js?v=20270101212000';
+import { STICKERS, stickerSvg, stickerLabel } from './stickers.js?v=20270101212000';
+import { renderMarkdown, stripMarkdown } from './md.js?v=20270101212000';
+import { fileText } from './filetext.js?v=20270101212000';
+import { GIFT_INFO, giftUrl } from './gifts.js?v=20270101212000';
+import { DEFAULT_ICE_SERVERS, loadIceConfiguration, describeCandidates, selectedRoute } from './calls.js?v=20270101212000';
 
 /* =====================================================================
    Утилиты
@@ -1618,7 +1618,7 @@ let eventsBody = null;
 function drawEvents() {
   if (!eventsBody) return;
   const seen = Number(eventsBody.dataset.seen || 0);
-  eventsBody.replaceChildren(...events.list.map((e) => h('button', { class: 'event-row' + (e.id > seen ? ' new' : '') + (e.go ? ' link' : ''), type: 'button', onclick: () => goEvent(e) },
+  eventsBody.replaceChildren(...events.list.map((e) => h('button', { class: 'event-row' + (e.id > seen ? ' new' : '') + (e.go ? ' link' : ''), dataset: { tone: ({ orders: 'gold', nodes: 'mint', exams: 'pink' })[e.go] || (e.go?.startsWith('user:') ? 'violet' : 'blue') }, type: 'button', onclick: () => goEvent(e) },
     h('span', { class: 'event-ico' }, icon(EVENT_ICON[e.kind] || 'bell')),
     h('span', { class: 'row-text' }, h('span', { class: 'event-text', text: e.text }), h('small', { text: fmtWhen(e.created_at) })))));
   if (!events.list.length) eventsBody.replaceChildren(h('p', { class: 'muted', text: 'Пока тихо. Здесь появятся заявки, новые узлы и TURN, новые люди и баны модераторов.' }));
@@ -6160,6 +6160,40 @@ const fmtDate = (iso) => iso ? FMT_DAY.format(new Date(iso)) : '—';
 const fmtWhen = (iso) => { const d = new Date(iso); return fmtDate(iso) + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
 const MOD_NAME = { moderator: 'Модератор', senior: 'Старший модератор' };
 const adminOld = (error, re) => re.test(error.message || '') && /function|schema cache|does not exist/i.test(error.message || '');
+function controlRatio(n, total) {
+  return n == null || total == null || !Number.isFinite(Number(n)) || !Number.isFinite(Number(total)) || Number(total) <= 0
+    ? null : Math.max(0, Math.round(Number(n) / Number(total) * 1000) / 10);
+}
+function controlGauge(label, n, total, display, tone, ring = false) {
+  const pct = controlRatio(n, total);
+  const p = pct == null ? '—' : pct.toLocaleString('ru-RU', { maximumFractionDigits: 1 }) + '%';
+  return h('div', { class: 'control-gauge', dataset: { tone }, vars: { '--fill': Math.min(100, pct || 0) + '%' } },
+    h('div', { class: 'control-gauge-title' }, h('b', { text: label }), h('span', { text: p })),
+    ring ? h('div', { class: 'control-ring', role: 'img', 'aria-label': label + ': ' + p }, h('b', { text: p })) :
+      h('div', { class: 'control-track', role: 'img', 'aria-label': label + ': ' + p }, h('span')),
+    h('small', { text: display }));
+}
+function controlCharts(st, compact = false) {
+  const num = n => n == null ? '—' : String(n);
+  const pair = (a,b) => num(a) + ' / ' + num(b);
+  const cap = (n, limit) => n == null ? '—' : fmtBytes(n) + ' / ' + limit;
+  return h('div', { class: 'control-charts' + (compact ? ' compact' : '') },
+    h('section', { class: 'control-chart' },
+      h('div', { class: 'control-chart-head' }, icon('chart'), h('div', {}, h('h3', { text: 'Активность аудитории' }), h('small', { text: 'Доля от всех зарегистрированных' }))),
+      controlGauge('За сутки', st.active_day, st.users, pair(st.active_day, st.users) + ' пользователей', 'mint'),
+      controlGauge('За неделю', st.active_week, st.users, pair(st.active_week, st.users) + ' пользователей', 'blue'),
+      controlGauge('Новые за неделю', st.new_week, st.users, pair(st.new_week, st.users) + ' пользователей', 'violet')),
+    h('section', { class: 'control-chart' },
+      h('div', { class: 'control-chart-head' }, icon('archive'), h('div', {}, h('h3', { text: 'Ёмкость хранилища' }), h('small', { text: 'Лимиты из текущей конфигурации админки' }))),
+      h('div', { class: 'control-rings' },
+        controlGauge('База данных', st.db_bytes, 500e6, cap(st.db_bytes, '500 МБ'), 'violet', true),
+        controlGauge('Файлы', st.storage_bytes, 1e9, cap(st.storage_bytes, '1 ГБ'), 'blue', true))),
+    compact ? null : h('section', { class: 'control-chart' },
+      h('div', { class: 'control-chart-head' }, icon('relay'), h('div', {}, h('h3', { text: 'Инфраструктура' }), h('small', { text: 'Активные подключения из общего числа' }))),
+      controlGauge('Узлы', st.nodes_active, st.nodes_total, pair(st.nodes_active, st.nodes_total) + ' узлов', 'mint'),
+      controlGauge('TURN', st.turn_active, st.turn_total, pair(st.turn_active, st.turn_total) + ' серверов', 'blue'),
+      controlGauge('Успешные звонки за сутки', st.calls_ok_day, st.calls_day, pair(st.calls_ok_day, st.calls_day) + ' звонков', 'gold')));
+}
 function openAdmin(tab, preset = '') {
   const lvl = modLevel();
   if (!lvl) return openSettings();
@@ -6180,25 +6214,34 @@ function openAdmin(tab, preset = '') {
     body.replaceChildren(h('p', { class: 'muted', text: 'Загружаю…' }));
     if (v === 'stats') {
       const { data: st, error } = await sb.rpc('admin_stats');
+      if (tab !== v) return;
       if (error) return body.replaceChildren(h('p', { class: 'muted', text: adminOld(error, /admin_stats/i) ? 'Админка заработает после обновления сервера (update-15)' : humanError(error) }));
-      const tile = (label, value, sub) => h('div', { class: 'stat-tile' }, h('small', { text: label }), h('b', { text: String(value) }), sub ? h('small', { class: 'muted', text: sub }) : null);
-      const dbPct = Math.round((st.db_bytes / 500e6) * 100), stPct = Math.round((st.storage_bytes / 1e9) * 100);
-      body.replaceChildren(h('div', { class: 'stat-grid' },
-        tile('Людей', st.users, `+${st.new_week} за неделю`),
-        tile('Активны за сутки', st.active_day, `за неделю ${st.active_week}`),
-        tile('Сообщений', st.messages, `за сутки ${st.messages_day}`),
-        tile('Чатов', st.chats, `групп ${st.groups}`),
-        tile('База', fmtBytes(st.db_bytes), `${dbPct}% из 500 МБ`),
-        tile('Файлы в центре', fmtBytes(st.storage_bytes), `${stPct}% из 1 ГБ`),
-        tile('Узлы', `${st.nodes_active} / ${st.nodes_total}`, 'работают / всего'),
-        tile('TURN', `${st.turn_active} / ${st.turn_total}`, 'работают / всего'),
-        tile('Звонков за сутки', st.calls_day, `соединились ${st.calls_ok_day}`),
-        tile('Забанено', st.banned)));
+      if (tab !== v) return;
+      if (!st) return body.replaceChildren(h('p', { class: 'muted', text: 'Нет данных' }));
+      const tile = (ico, tone, label, value, sub) => h('div', { class: 'stat-tile', dataset: { tone } },
+        h('div', { class: 'control-metric-label' }, icon(ico), h('small', { text: label })),
+        h('b', { text: value == null ? '—' : String(value) }), sub ? h('small', { text: sub }) : null);
+      const dbPct = controlRatio(st.db_bytes, 500e6), stPct = controlRatio(st.storage_bytes, 1e9);
+      body.replaceChildren(
+        h('div', { class: 'control-subhero', dataset: { tone: 'violet' } }, icon('chart'), h('div', {}, h('small', { text: 'DELTA / ANALYTICS' }), h('h3', { text: 'Статистика платформы' }), h('p', { text: 'Актуальный снимок · ' + new Date().toLocaleString('ru-RU') })), h('button', { class: 'btn', type: 'button', text: 'Обновить', onclick: () => draw('stats') })),
+        h('div', { class: 'stat-grid control-stat-grid' },
+          tile('users','violet','Людей', st.users, `+${st.new_week} за неделю`),
+          tile('bolt','mint','Активны за сутки', st.active_day, `за неделю ${st.active_week}`),
+          tile('chat','blue','Сообщений', st.messages, `за сутки ${st.messages_day}`),
+          tile('chat','pink','Чатов', st.chats, `групп ${st.groups}`),
+          tile('archive','violet','База', st.db_bytes == null ? null : fmtBytes(st.db_bytes), `${dbPct ?? '—'}% из 500 МБ`),
+          tile('file','blue','Файлы в центре', st.storage_bytes == null ? null : fmtBytes(st.storage_bytes), `${stPct ?? '—'}% из 1 ГБ`),
+          tile('relay','mint','Узлы', `${st.nodes_active} / ${st.nodes_total}`, 'работают / всего'),
+          tile('screen','blue','TURN', `${st.turn_active} / ${st.turn_total}`, 'работают / всего'),
+          tile('phone','gold','Звонков за сутки', st.calls_day, `соединились ${st.calls_ok_day}`),
+          tile('shield','pink','Забанено', st.banned)),
+        controlCharts(st));
     } else if (v === 'log') {
       const { data, error } = await sb.rpc('mod_log_list', { p_limit: 100 });
+      if (tab !== v) return;
       if (error) return body.replaceChildren(h('p', { class: 'muted', text: adminOld(error, /mod_log_list/i) ? 'Журнал заработает после обновления сервера (update-18)' : humanError(error) }));
       const ACT = { ban: 'забанил', unban: 'разбанил', mod_on: 'назначил модератором', mod_off: 'снял модератора' };
-      body.replaceChildren(h('div', { class: 'admin-list' }, ...(data || []).map((l) => h('div', { class: 'log-row' },
+      body.replaceChildren(h('div', { class: 'control-subhero', dataset: { tone: 'gold' } }, icon('archive'), h('div', {}, h('small', { text: 'DELTA / AUDIT' }), h('h3', { text: 'Журнал модераторов' }), h('p', { text: 'Последние ' + (data || []).length + ' записей' }))), h('div', { class: 'admin-list' }, ...(data || []).map((l) => h('div', { class: 'log-row', dataset: { tone: l.action === 'ban' ? 'pink' : l.action === 'unban' ? 'mint' : 'gold' } },
         h('span', {}, h('b', { text: '@' + (l.actor || '—') }), ' ' + (ACT[l.action] || l.action) + ' ', h('b', { text: '@' + (l.target || '—') })),
         h('small', { text: fmtWhen(l.created_at) + (l.details ? ' · ' + l.details : '') })))
         .concat(data?.length ? [] : [h('p', { class: 'muted', text: 'Пока пусто: здесь будет видно, кто кого банил и разбанивал' })])));
@@ -6218,7 +6261,7 @@ function openAdmin(tab, preset = '') {
           .concat(data?.length ? [] : [h('p', { class: 'muted', text: 'Никого не нашли' })]));
       };
       q.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(load, 250); });
-      body.replaceChildren(h('div', { class: 'control-search' }, icon('search'), q), list);
+      body.replaceChildren(h('div', { class: 'control-subhero', dataset: { tone: 'mint' } }, icon('users'), h('div', {}, h('small', { text: 'DELTA / DIRECTORY' }), h('h3', { text: 'Управление пользователями' }), h('p', { text: 'Роли, права и состояние аккаунтов' }))), h('div', { class: 'control-search' }, icon('search'), q), list);
       load();
     }
   };
@@ -6614,7 +6657,7 @@ function openThemes() {
 function openAdminHub() {
   const lvl = modLevel(), creator = lvl === 3, msg = note();
   if (!lvl) return openSettings();
-  const item = (ico, title, sub, fn, count) => h('button', { class: 'hub-item', type: 'button', onclick: fn },
+  const item = (ico, title, sub, fn, count) => h('button', { class: 'hub-item', type: 'button', dataset: { tone: ({ bell: 'blue', gem: 'gold', users: 'mint', flask: 'pink', chart: 'violet', archive: 'gold' })[ico] || 'violet' }, onclick: fn },
     h('span', { class: 'hub-ico' }, icon(ico)),
     h('span', { class: 'row-text' }, h('b', { text: title }), h('small', { text: sub })),
     count || null, h('span', { class: 'hub-arrow' }, icon('back')));
@@ -6623,8 +6666,9 @@ function openAdminHub() {
   const pending = h('b', { text: '—' });
   const stats = h('div', { class: 'control-metrics', 'aria-live': 'polite' });
   const status = h('small', { class: 'control-status', text: 'Ожидание данных' });
+  const charts = h('div', { class: 'control-chart-wrap' });
   const refresh = h('button', { class: 'btn control-refresh', type: 'button', onclick: () => loadOverview() }, icon('clock'), 'Обновить');
-  const metric = (ico, label, value, sub) => h('div', { class: 'control-metric' },
+  const metric = (ico, label, value, sub) => h('div', { class: 'control-metric', dataset: { tone: ({ users: 'violet', bolt: 'mint', chat: 'blue', relay: 'mint', phone: 'gold', shield: 'pink' })[ico] } },
     h('div', { class: 'control-metric-label' }, icon(ico), h('span', { text: label })),
     h('b', { text: value == null ? '—' : String(value) }), h('small', { text: sub }));
   const loadOverview = async () => {
@@ -6639,6 +6683,7 @@ function openAdminHub() {
         metric('relay', 'Узлы', st.nodes_active + ' / ' + st.nodes_total, 'Активны / всего'),
         metric('phone', 'Звонки за сутки', st.calls_day, 'Соединились: ' + st.calls_ok_day),
         metric('shield', 'Заблокированы', st.banned, 'Пользователи'));
+      charts.replaceChildren(controlCharts(st, true));
       status.textContent = 'Обновлено в ' + new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
     } catch { status.textContent = 'Не удалось загрузить статистику'; }
     finally { refresh.disabled = false; }
@@ -6661,7 +6706,7 @@ function openAdminHub() {
   }).catch(() => {});
   openModal({ title: creator ? 'Админка' : 'Модерация' },
     h('div', { class: 'control-center' }, hero,
-    lvl >= 2 ? h('div', { class: 'control-overview' }, h('div', { class: 'control-toolbar' }, heading('01 / ОБЗОР', 'Состояние платформы'), refresh), stats, status) : null,
+    lvl >= 2 ? h('div', { class: 'control-overview' }, h('div', { class: 'control-toolbar' }, heading('01 / ОБЗОР', 'Состояние платформы'), refresh), stats, charts, status) : null,
     heading('02 / УПРАВЛЕНИЕ', 'Рабочие разделы'),
     h('div', { class: 'hub control-hub' },
       creator && !events.off ? item('bell', 'События', 'Заявки, узлы, TURN, новые люди, баны', () => openEvents(), evCount ? h('span', { class: 'hub-count', text: String(evCount) }) : null) : null,
