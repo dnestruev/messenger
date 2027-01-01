@@ -1,7 +1,7 @@
 name: Admin UI regression
 on:
   push:
-    branches: [admin-control-center-2027, motion-2027]
+    branches: [admin-control-center-2027, motion-2027, owner-shield-2027]
   workflow_dispatch:
 permissions:
   contents: read
@@ -30,6 +30,7 @@ jobs:
           node tests/app/server.mjs /home/claude/test/site 8765 > /tmp/mock.log 2>&1 &
           trap 'kill $! || true' EXIT
           for i in $(seq 1 20); do curl -fsS http://localhost:8765/ >/dev/null && break; sleep 1; done
+          python tests/app/t_owner_shield.py
           python tests/app/t_control.py
           python tests/app/t_winter.py
           for t in t_tabs t_shop; do

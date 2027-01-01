@@ -12,6 +12,7 @@ const api = async (p, body, extra = '') => {
 window.__mockApi = api;
 const emit = (ev) => listeners.forEach((f) => f(ev, session));
 const setSession = (user) => {
+  localStorage.removeItem('mock-aal');
   session = user ? { user, access_token: 'tok-' + user.id } : null;
   if (session) localStorage.setItem('mock-session', JSON.stringify(session)); else localStorage.removeItem('mock-session');
 };
@@ -78,6 +79,35 @@ const allChannels = new Set();  // все созданные и ещё не ра
 export function createClient() {
   return {
     auth: {
+      mfa: {
+        async getAuthenticatorAssuranceLevel() {
+          const factors = JSON.parse(localStorage.getItem('mock-mfa:' + session?.user.id) || '[]');
+          return { data: { currentLevel: localStorage.getItem('mock-aal') || 'aal1', nextLevel: factors.some(f => f.status === 'verified') ? 'aal2' : 'aal1' }, error: null };
+        },
+        async listFactors() {
+          const all = JSON.parse(localStorage.getItem('mock-mfa:' + session?.user.id) || '[]');
+          return { data: { all, totp: all.filter(f => f.status === 'verified') }, error: null };
+        },
+        async enroll({ friendlyName }) {
+          const id = crypto.randomUUID(), k = 'mock-mfa:' + session.user.id;
+          const all = JSON.parse(localStorage.getItem(k) || '[]');
+          all.push({ id, friendly_name: friendlyName, status: 'unverified' });
+          localStorage.setItem(k, JSON.stringify(all));
+          return { data: { id, totp: { secret: 'TESTONLY', qr_code: '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100" fill="white"/></svg>' } }, error: null };
+        },
+        async challengeAndVerify({ factorId, code }) {
+          const k = 'mock-mfa:' + session.user.id, all = JSON.parse(localStorage.getItem(k) || '[]');
+          const f = all.find(x => x.id === factorId);
+          if (!f || code !== '123456') return { error: { message: 'Invalid test code' } };
+          f.status = 'verified'; localStorage.setItem(k, JSON.stringify(all)); localStorage.setItem('mock-aal', 'aal2');
+          emit('MFA_CHALLENGE_VERIFIED'); return { data: {}, error: null };
+        },
+        async unenroll({ factorId }) {
+          const k = 'mock-mfa:' + session.user.id;
+          localStorage.setItem(k, JSON.stringify(JSON.parse(localStorage.getItem(k) || '[]').filter(f => f.id !== factorId)));
+          return { error: null };
+        }
+      },
       async getSession() { return { data: { session } }; },
       onAuthStateChange(f) { listeners.push(f); setTimeout(() => f('INITIAL_SESSION', session), 0); return { data: { subscription: { unsubscribe() {} } } }; },
       async signInWithPassword({ email, password }) {

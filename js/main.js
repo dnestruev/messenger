@@ -1,15 +1,15 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-import { SUPABASE_URL, SUPABASE_KEY, VAPID_PUBLIC_KEY } from '../config.js?v=20270102000800';
-import * as CONFIG from '../config.js?v=20270102000800';
-import * as E2E from './crypto.js?v=20270102000800';
-import { createNet } from './net.js?v=20270102000800';
-import { qrSvg } from './qr.js?v=20270102000800';
-import { findEmbed } from './embeds.js?v=20270102000800';
-import { STICKERS, stickerSvg, stickerLabel } from './stickers.js?v=20270102000800';
-import { renderMarkdown, stripMarkdown } from './md.js?v=20270102000800';
-import { fileText } from './filetext.js?v=20270102000800';
-import { GIFT_INFO, giftUrl } from './gifts.js?v=20270102000800';
-import { DEFAULT_ICE_SERVERS, loadIceConfiguration, describeCandidates, selectedRoute } from './calls.js?v=20270102000800';
+import { SUPABASE_URL, SUPABASE_KEY, VAPID_PUBLIC_KEY } from '../config.js?v=20270102013500';
+import * as CONFIG from '../config.js?v=20270102013500';
+import * as E2E from './crypto.js?v=20270102013500';
+import { createNet } from './net.js?v=20270102013500';
+import { qrSvg } from './qr.js?v=20270102013500';
+import { findEmbed } from './embeds.js?v=20270102013500';
+import { STICKERS, stickerSvg, stickerLabel } from './stickers.js?v=20270102013500';
+import { renderMarkdown, stripMarkdown } from './md.js?v=20270102013500';
+import { fileText } from './filetext.js?v=20270102013500';
+import { GIFT_INFO, giftUrl } from './gifts.js?v=20270102013500';
+import { DEFAULT_ICE_SERVERS, loadIceConfiguration, describeCandidates, selectedRoute } from './calls.js?v=20270102013500';
 
 /* =====================================================================
    Утилиты
@@ -1219,13 +1219,63 @@ $('authForm').onsubmit = async (e) => {
     setTimeout(() => say('authMsg', expired ? 'Ссылка из письма уже не действует: она одноразовая и живёт около часа. Запросите новое письмо.' : 'Не получилось войти по ссылке из письма. Запросите новое письмо.'), 300);
   }
 }
-let recoveryPending = false;          // пришли по ссылке «сбросить пароль» из письма
+let recoveryPending = false;
+let authGateEpoch = 0, mfaGateOpen = false;
+const mfaInput = () => h('input', { class: 'shield-code', type: 'text', inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: 6, placeholder: '000000', 'aria-label': 'Шестизначный код' });
+const mfaHero = (title, desc) => h('div', { class: 'shield-hero' },
+  h('span', { class: 'shield-kicker' }, icon('shield'), 'DELTA / OWNER SHIELD'),
+  h('h2', { text: title }), h('p', { text: desc }));
+function mfaLoginGate(factors, unavailable = false) {
+  mfaGateOpen = true;
+  $('app').hidden = true; $('auth').hidden = true;
+  const msg = note(), code = mfaInput();
+  const select = h('select', { 'aria-label': 'Устройство аутентификации' }, ...factors.map((f, i) =>
+    h('option', { value: f.id, text: f.friendly_name || 'Аутентификатор ' + (i + 1) })));
+  const verify = h('button', { class: 'btn btn-primary btn-block', text: 'Подтвердить вход', onclick: async () => {
+    if (!/^\d{6}$/.test(code.value)) return say(msg, 'Введите 6 цифр');
+    const value = code.value; code.value = '';
+    try {
+      const { error } = await sb.auth.mfa.challengeAndVerify({ factorId: select.value, code: value });
+      if (error) return say(msg, 'Код не принят. Проверьте время на телефоне и попробуйте новый код.');
+      // Auth emits MFA_CHALLENGE_VERIFIED; the session gate rechecks AAL.
+      say(msg, 'Проверяем сессию…', 'ok');
+    } catch { say(msg, 'Не удалось подтвердить код. Попробуйте позже.'); }
+  } });
+  code.onkeydown = (e) => { if (e.key === 'Enter') verify.click(); };
+  openModal({ title: 'Owner Shield', locked: true },
+    mfaHero('Подтверждение входа', 'Для продолжения нужен код из вашего приложения-аутентификатора.'),
+    unavailable || !factors.length ? h('p', { text: 'Не удалось проверить доступные факторы. Повторите проверку или выйдите из аккаунта.' }) : h('div', { class: 'shield-form' }, select, code, verify),
+    msg, h('button', { class: 'btn btn-block', text: 'Повторить проверку', onclick: () => location.reload() }),
+    h('button', { class: 'btn btn-block', text: 'Выйти', onclick: async () => {
+      const { error } = await sb.auth.signOut({ scope: 'local' });
+      if (error) say(msg, 'Не удалось выйти. Повторите попытку.');
+    } }));
+  if (!unavailable && factors.length) code.focus();
+}
 sb.auth.onAuthStateChange((event, session) => {
   if (event === 'PASSWORD_RECOVERY') recoveryPending = true;
+  const epoch = ++authGateEpoch;
   setTimeout(async () => {
-    if (!session) return stopApp();
+    if (epoch !== authGateEpoch) return;
+    if (!session) { mfaGateOpen = false; recoveryPending = false; return stopApp(); }
+    try {
+      const { data: aal, error } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+      if (epoch !== authGateEpoch) return;
+      if (error || !aal || !['aal1', 'aal2'].includes(aal.currentLevel)) throw new Error('MFA status unavailable');
+      if (aal.nextLevel === 'aal2' && aal.currentLevel !== 'aal2') {
+        if (state.me) stopApp();
+        const { data, error: factorError } = await sb.auth.mfa.listFactors();
+        if (epoch !== authGateEpoch) return;
+        return mfaLoginGate((data?.totp || []).filter(f => f.status === 'verified'), !!factorError);
+      }
+    } catch {
+      if (epoch !== authGateEpoch) return;
+      if (state.me) stopApp();
+      return mfaLoginGate([], true);
+    }
+    if (mfaGateOpen) { mfaGateOpen = false; closeModal(); }
     await startApp(session.user);
-    if (recoveryPending && state.me) { recoveryPending = false; newPasswordDialog(); }
+    if (epoch === authGateEpoch && recoveryPending && state.me) { recoveryPending = false; newPasswordDialog(); }
   }, 0);
 });
 
@@ -5122,6 +5172,79 @@ const setGroup = (title, ...rows) => {
   const list = rows.filter(Boolean);
   return list.length ? h('div', { class: 'set-group' }, title ? h('div', { class: 'section-title', text: title }) : null, h('div', { class: 'set-list' }, ...list)) : null;
 };
+
+/* Owner Shield, phase 1: native Supabase Auth MFA enrollment. No custom OTP secrets or persistence. */
+async function openOwnerShield() {
+  const uid = state.me?.id;
+  if (!uid) return;
+  const status = h('div', { class: 'shield-status', text: 'Проверяем состояние…', 'aria-live': 'polite' });
+  const actions = h('div', { class: 'shield-form' });
+  openModal({ title: 'Owner Shield', overlay: true },
+    mfaHero('Безопасность аккаунта', 'Двухфакторный вход через Supabase Auth.'),
+    status, actions,
+    h('p', { class: 'muted', text: 'Сохраните резервную копию аутентификатора в защищённом месте. Не отправляйте QR, секрет или коды другим людям. После настройки другие сессии могут завершиться.' }),
+    h('p', { class: 'muted', text: 'Этап 1: настройка TOTP и проверка входа. Обязательная серверная защита административных запросов будет включена отдельно после проверки восстановления.' }));
+  try {
+    const { data, error } = await sb.auth.mfa.listFactors();
+    if (error || !data) throw new Error('MFA unavailable');
+    if (!status.isConnected || state.me?.id !== uid) return;
+    const verified = (data.totp || []).filter(f => f.status === 'verified');
+    status.dataset.enabled = verified.length ? 'yes' : 'no';
+    status.textContent = verified.length ? 'TOTP настроен · устройств: ' + verified.length : 'TOTP ещё не настроен';
+    const list = verified.map((f, i) => h('div', { class: 'shield-device' }, icon('shield'), h('span', { text: f.friendly_name || 'Аутентификатор ' + (i + 1) })));
+    actions.replaceChildren(...list, h('button', { class: 'btn btn-primary btn-block', text: verified.length ? 'Добавить резервный аутентификатор' : 'Настроить двухфакторный вход', onclick: enrollOwnerShield }));
+  } catch { if (status.isConnected) status.textContent = 'Не удалось проверить состояние TOTP. Закройте окно и повторите попытку.'; }
+}
+async function enrollOwnerShield() {
+  const uid = state.me?.id;
+  if (!uid) return;
+  const msg = note(), code = mfaInput(), secret = h('code', { class: 'shield-secret' });
+  const qr = h('img', { class: 'shield-qr', alt: 'QR для приложения-аутентификатора' });
+  let factorId = null, confirmed = false;
+  const verify = h('button', { class: 'btn btn-primary btn-block', disabled: true, text: 'Подтвердить настройку', onclick: async () => {
+    if (!factorId || !/^\d{6}$/.test(code.value)) return say(msg, 'Введите 6 цифр');
+    const value = code.value; code.value = '';
+    try {
+      const { error } = await sb.auth.mfa.challengeAndVerify({ factorId, code: value });
+      if (error) return say(msg, 'Код не принят. Проверьте время на телефоне и попробуйте новый код.');
+      confirmed = true;
+      qr.removeAttribute('src'); secret.textContent = '';
+      await openOwnerShield();
+    } catch { say(msg, 'Не удалось подтвердить настройку.'); }
+  } });
+  const cancel = h('button', { class: 'btn btn-block', disabled: true, text: 'Отменить настройку', onclick: async () => {
+    if (factorId && !confirmed) {
+      // Only remove this newly created, unverified factor. Never remove an existing factor.
+      const { data, error } = await sb.auth.mfa.listFactors();
+      if (error) return say(msg, 'Не удалось проверить фактор. Повторите попытку.');
+      if ((data?.all || []).some(f => f.id === factorId && f.status === 'unverified')) {
+        const { error: removeError } = await sb.auth.mfa.unenroll({ factorId });
+        if (removeError) return say(msg, 'Не удалось отменить настройку. Повторите попытку.');
+      }
+    }
+    await openOwnerShield();
+  } });
+  openModal({ title: 'Настройка TOTP', locked: true, onClose: () => {
+    qr.removeAttribute('src'); secret.textContent = ''; code.value = '';
+  } }, mfaHero('Добавьте аутентификатор', 'Отсканируйте QR в приложении или введите секрет вручную.'),
+    h('div', { class: 'shield-enroll' }, qr, secret), code, verify, cancel, msg);
+  code.onkeydown = (e) => { if (e.key === 'Enter') verify.click(); };
+  try {
+    const { data, error } = await sb.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'DeLtA ' + new Date().toISOString().slice(0, 19) + ' ' + uuid().slice(0, 8) });
+    if (error || !data?.id || !data.totp) throw new Error('Enrollment unavailable');
+    if (!qr.isConnected || state.me?.id !== uid) return;
+    factorId = data.id;
+    // Render as an image, never inject the returned SVG as executable markup.
+    const raw = data.totp.qr_code || '';
+    if (raw.startsWith('data:image/svg+xml')) qr.src = raw;
+    else if (raw.startsWith('<svg')) qr.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(raw);
+    else qr.hidden = true;
+    secret.textContent = data.totp.secret || '';
+    verify.disabled = false; code.focus();
+  } catch { say(msg, 'Не удалось создать фактор. Проверьте доступность MFA в Supabase.'); }
+  finally { cancel.disabled = false; }
+}
+
 function openSettings(sub = null) {
   if (!state.me) return;
   if (page.tab !== 'settings') { showTab('settings'); if (!sub) return; }
@@ -5150,7 +5273,8 @@ function openSettings(sub = null) {
       setRow('shield', lvl === 3 ? 'Админка' : 'Модерация', lvl === 3 ? 'Заявки, люди, события, статистика' : 'Люди и баны', () => goTab('admin'), null, 'violet'),
       roleOf(me) === 'creator' ? setRow('users', 'Команда', 'Тестеры', () => settingsSub('team'), null, 'teal') : null) : null,
     setGroup('Аккаунт',
-      setRow('users', 'Аккаунт', state.me.email || '', () => settingsSub('account'), null, 'gray')),
+      setRow('users', 'Аккаунт', state.me.email || '', () => settingsSub('account'), null, 'gray'),
+      setRow('shield', 'Owner Shield', 'Двухфакторный вход · TOTP', openOwnerShield, null, 'violet')),
     h('button', { class: 'btn btn-danger btn-block', type: 'button', text: 'Выйти из аккаунта', onclick: signOut }));
 }
 function settingsSub(sub) {

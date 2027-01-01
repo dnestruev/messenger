@@ -297,3 +297,18 @@ body[data-tab="admin"] #pageView .segmented button.on{background:var(--accent);c
 @media(prefers-reduced-motion:reduce){
  .control-ring{background:conic-gradient(var(--tone) var(--fill),var(--surface-3) 0)}
 }
+
+/* Owner Shield */
+.shield-hero{padding:20px;border-radius:20px;border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 20%,var(--surface-2)),var(--surface-2));margin-bottom:14px}
+.shield-kicker{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:.13em;color:var(--accent)}
+.shield-hero h2{font-size:23px;margin:12px 0 6px}
+.shield-hero p{margin:0;color:var(--muted);line-height:1.5}
+.shield-status,.shield-device{padding:13px;border:1px solid var(--border);border-radius:12px;margin:8px 0}
+.shield-status[data-enabled=yes]{color:var(--text);border-color:#399e82}
+.shield-form,.shield-enroll{display:grid;gap:10px}
+.shield-enroll{justify-items:center;margin:10px 0}
+.shield-qr{width:min(210px,100%);height:auto;aspect-ratio:1;background:#fff;border-radius:10px;padding:8px}
+.shield-secret{max-width:100%;overflow-wrap:anywhere;user-select:all;font-size:12px}
+.shield-code{text-align:center;font-family:monospace;font-size:24px;letter-spacing:.25em;width:100%;margin:8px 0}
+.shield-device{display:flex;align-items:center;gap:10px}
+@media(prefers-reduced-motion:no-preference){.shield-hero{animation:delta-reveal .35s ease-out both}}
